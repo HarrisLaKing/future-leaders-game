@@ -293,6 +293,16 @@ textarea { width: 100%; border: var(--line); border-radius: 10px; padding: 10px;
 @media (max-width: 619px) and (max-height: 600px) { .title.some .gang > div { width: 15%; margin: 0 -1%; } .title.full .gang { visibility: hidden; } }
 .flick { position: absolute; left: 50%; bottom: 104px; width: 34px; height: 56px; margin-left: -17px; z-index: 5; pointer-events: none; animation: flickup 1s infinite; } @keyframes flickup { 0% { transform: translateY(14px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
 @media (max-height: 520px) and (min-width: 560px) { .flick { bottom: 84px; } }
+.demo { background: var(--ink); color: #fff; border-radius: 14px; padding: 8px 14px 12px; display: grid; grid-template-columns: 1fr 1fr auto; gap: 2px 12px; align-items: end; max-width: 560px; width: 100%; margin: 0 auto 12px; }
+.talker { display: flex; align-items: flex-end; gap: 12px; max-width: 560px; margin: 0 auto 12px; } .talker .face { flex: 0 0 96px; width: 96px; } .says { flex: 1; margin: 0; align-self: center; background: #fff; color: var(--ink); border: var(--line); border-radius: 16px; padding: 10px 14px; font-weight: 700; font-size: 18px; }
+.tries { display: grid; gap: 10px; max-width: 560px; margin: 0 auto 12px; } .tries .b.on { background: var(--sun); } .outcome { max-width: 560px; margin: 0 auto 10px; text-align: center; font-size: 17px; }
+@media (min-width: 560px) { .tries { grid-template-columns: 1fr 1fr; } }
+@media (max-height: 520px) and (min-width: 560px) { .v-tour .gang.one > div { width: 84px; } .talker { margin-bottom: 8px; } .talker .face { flex-basis: 64px; width: 64px; } .demo { margin-bottom: 8px; padding: 4px 14px 8px; } }
+@media (max-height: 520px) and (min-width: 560px) { .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; align-items: center; max-width: 860px; margin: 0 auto; } .split .tries { grid-template-columns: 1fr; } .split .gang.one > div { width: 72px; } .v-tour .head { margin-bottom: 6px; } }
+.outcome { font-weight: 700; min-height: 48px; display: block; padding-top: 4px; }
+@media (max-height: 520px) and (min-width: 560px) { .split .outcome { margin: 0 0 4px; min-height: 44px; font-size: 16px; line-height: 1.2; } .split .tries { gap: 6px; margin-bottom: 4px; } .split .tries .b { min-height: 48px; padding-top: 6px; padding-bottom: 6px; margin: 0; } }
+@media (max-height: 340px) and (min-width: 560px) { .v-tour .head { font-size: 20px; padding-top: 2px; padding-bottom: 2px; margin: 0 auto 2px; } .v-tour .scroll { padding-top: 6px; } }
+@media (max-width: 559px) and (max-height: 600px) { .split .gang.one > div { width: 88px; } .split .card.big { font-size: 18px; padding: 10px 12px; } .split .talker { margin-bottom: 4px; } .split .outcome { margin-bottom: 4px; } .split .tries { gap: 6px; } }
 
 </style>
 </head>
@@ -1613,15 +1623,24 @@ VIEWS.code = function () {
 // ---------- a quick look at the game before making a hero ----------
 var TOUR = [
   ['You\'re the leader', 'Community Day is coming, and the city isn\'t ready. Everybody\'s arguing! It\'s your job to get people working together.', function () { return ['angry', 'worried', 'surprised'].map(function (f, i) { return '<div>' + person(cast[['dancer', 'cook', 'gamer'][i]].look, f) + '</div>'; }).join(''); }],
-  ['Go around the city', 'Step into situations and choose what to do. Bring their Tension down. Every one makes your hero stronger, even when it goes badly.', function () { return ['church', 'center', 'school'].map(function (b) { return '<div class="bld">' + art('building', b) + '</div>'; }).join(''); }],
+  ['Go around the city', 'Step into situations and choose what to do. Every one makes your hero stronger, even when it goes badly.', function () { return ['church', 'center', 'school'].map(function (b) { return '<div class="bld">' + art('building', b) + '</div>'; }).join(''); }],
+  ['What is Tension?', '<b>Tension is how upset someone is.</b> Reduce theirs until the red is gone and only the calm green is left. You have Tension too. If your bar fills up, it\'s over for that day.', function () { return '<div>' + person(cast.cook.look, 'angry') + '</div>'; }, function () { return demo(75, 30); }],
+  ['What is Trust?', '<b>Trust is how much they believe in you.</b> Good choices earn it. Save it up and spend it on a big move. That doubles your choice, good or bad.', function () { return '<div>' + person(cast.cook.look, 'happy') + '</div>'; }, function () { return demo(35, 15, 8); }],
+  ['Reduce the Tension!', '', null, function () { return demo(75, 20, 4) + '<div class="talker"><div class="face">' + person(cast.cook.look, 'angry') + '</div><p class="says">Nobody ever listens to me!</p></div></div><div><p class="outcome" role="status">Try it. What would you say?</p><div class="tries">' + Object.keys(TRY).map(function (k) { return btn('try', TRY[k].say, { v: k, c: 'wide' }); }).join('') + '</div>'; }],
   ['Build your team', 'Use your skills and what\'s in your backpack. Then ask the people you helped to join you. You\'ll need a good team to make Community Day a success.', function () { return ['comic', 'athlete', 'inventor'].map(function (id, i) { return '<div>' + person(cast[id].look, i % 2 ? 'laughing' : 'happy') + '</div>'; }).join(''); }]
 ];
 var TIPS = [['star', 'There\'s no one right way.', 'Different leaders do it differently.'], ['reflect', 'Stop and reflect.', 'It calms you down and helps you think.'], ['integrity', 'Don\'t be afraid to say sorry.', 'You can always make it right.'], ['adult', 'Too much to handle? Get an adult.', 'That\'s a strong move.']];
+// The practice in the quick look: a helpful answer and one that isn't, tried as often as they like. Nothing here counts.
+var TRY = { good: { say: 'That sounds hard. What happened?', face: 'calm', back: 'I made the snacks and nobody even asked me. Thanks for asking.', them: 35, me: 15, trust: 6, note: '<b>Nice!</b> Their Tension went down, and you earned Trust.' },
+  bad: { say: 'Calm down. It\'s not a big deal.', face: 'angry', back: 'It IS a big deal! See? Nobody listens!', them: 95, me: 45, trust: 4, note: '<b>Oops!</b> Their Tension went up, and so did yours. Try the other one.' } };
+function demo(them, me, trust) {
+  return '<div class="demo"><div class="meter them"><b>Their Tension</b><span class="bar"><i style="width:' + them + '%"></i><em style="width:20%"></em></span></div><div class="meter me"><b>Your Tension</b><span class="bar"><i style="width:' + me + '%"></i></span></div>' + (trust ? '<div class="trust"><small>Trust</small>' + icon('trust') + '<b>' + trust + '</b></div>' : '') + '</div>';
+}
 VIEWS.tour = function () {
   var n = V.step, t = TOUR[n - 1], end = V.from === 'guide' ? btn('guide', 'Done', { c: 'go', main: 1 }) : btn('make', 'Make my hero', { c: 'go', main: 1 });
-  if (!n) return page('Want a quick look first?', '<div class="gang">' + TOUR[2][2]() + '</div><p class="card big">See what the game is about, plus a few tips. It takes less than a minute.</p>', btn('make', 'Skip it') + btn('tour', 'Yes, show me', { c: 'go', v: 1, main: 1 }));
-  if (t) return page(t[0], '<div class="gang">' + t[2]() + '</div><p class="card big">' + t[1] + '</p>' + pips(n, 4), btn('tour', 'Back', { v: V.from === 'guide' ? Math.max(1, n - 1) : n - 1 }) + btn('tour', 'Next', { c: 'go', v: n + 1, main: 1 }));
-  return page('Before you go', '<div class="card tips">' + TIPS.map(function (x) { return '<div class="gd">' + icon(x[0]) + '<p><b>' + x[1] + '</b> ' + x[2] + '</p></div>'; }).join('') + '</div>' + pips(4, 4), btn('tour', 'Back', { v: 3 }) + end);
+  if (!n) return page('Want a quick look first?', '<div class="gang">' + TOUR[TOUR.length - 1][2]() + '</div><p class="card big">See what the game is about, plus a few tips. It takes about a minute.</p>', btn('make', 'Skip it') + btn('tour', 'Yes, show me', { c: 'go', v: 1, main: 1 }));
+  if (t) return page(t[0], (t[3] ? '<div class="split"><div>' : '') + (t[2] ? '<div class="gang' + (t[3] ? ' one' : '') + '">' + t[2]() + '</div>' : '') + (t[3] ? t[3]() : '') + (t[3] && t[1] ? '</div><div>' : '') + (t[1] ? '<p class="card big">' + t[1] + '</p>' : '') + (t[3] ? '</div></div>' : '') + pips(n, TOUR.length + 1), btn('tour', 'Back', { v: V.from === 'guide' ? Math.max(1, n - 1) : n - 1 }) + btn('tour', 'Next', { c: 'go', v: n + 1, main: 1 }));
+  return page('Before you go', '<div class="card tips">' + TIPS.map(function (x) { return '<div class="gd">' + icon(x[0]) + '<p><b>' + x[1] + '</b> ' + x[2] + '</p></div>'; }).join('') + '</div>' + pips(TOUR.length + 1, TOUR.length + 1), btn('tour', 'Back', { v: TOUR.length }) + end);
 };
 VIEWS.make1 = function () {
   return page('Make your hero', '<p class="sub">Step 1 of 3</p><div class="two">' + ['boy', 'girl'].map(function (b) {
@@ -2217,7 +2236,7 @@ function mapTip() {
 var ACT = {
   title: function () { show('title'); }, code: function () { show('code'); }, map: function () { show('map'); mapTip(); }, hero: function () { show('hero'); }, guide: function () { show('guide'); }, settings: function () { show('settings'); },
   'continue': resume, 'new': function () { if (st.hero && !freeSlot()) return sheet('<h2>All six spots are full</h2><p>To make room, pick a hero, open Settings and tap Start over.</p>' + btn('shut', 'Got it', { c: 'go wide', main: 1 })); show('tour', { step: 0 }); },
-  make: function () { show('make1'); }, tour: function (v) { show('tour', { step: +v, from: V.from }); }, tourAgain: function () { show('tour', { step: 1, from: 'guide' }); },
+  make: function () { show('make1'); }, tour: function (v) { show('tour', { step: +v, from: V.from }); }, 'try': function (v) { var x = TRY[v]; $('.demo .them i', app).style.width = x.them + '%'; $('.demo .me i', app).style.width = x.me + '%'; $('.demo .trust b', app).textContent = x.trust; put($('.talker .face', app), person(cast.cook.look, x.face)); $('.says', app).textContent = x.back; $('.outcome', app).innerHTML = x.note; [].forEach.call(app.querySelectorAll('.tries .b'), function (b) { b.classList.toggle('on', b.dataset.v === v); }); }, tourAgain: function () { show('tour', { step: 1, from: 'guide' }); },
   trailer: function () {
     sheet('<video class="film" controls autoplay playsinline preload="none" poster="trailer.jpg"><source src="trailer.mp4" type="video/mp4"></video><p class="sub" id="filmNote"></p>' + btn('shut', 'Close', { c: 'go wide' }), 'cinema');
     var f = $('.film', over), oops = function () { var n = $('#filmNote'); if (n) n.textContent = 'The trailer needs the internet. The game plays without it.'; };
