@@ -83,7 +83,7 @@ textarea { width: 100%; border: var(--line); border-radius: 10px; padding: 10px;
 .pick.on::after { content: "\2713"; position: absolute; right: -6px; top: -8px; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; font: 900 20px/34px var(--pop); text-align: center; animation: stamp .25s; }
 .pick.look { justify-items: center; overflow: visible; } .pick.look .who { max-width: 200px; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px 12px; font-weight: 800; } .chip .ic { width: 24px; height: 24px; margin-right: 4px; }
-.play { border-top: 2px dashed var(--ink); padding-top: 6px; font-weight: 800; }
+.gp { border-top: 2px dashed var(--ink); padding-top: 6px; font-weight: 800; }
 .pips { display: flex; gap: 3px; flex: 1; } .pips i { flex: 1; height: 12px; border: 2px solid var(--ink); background: #fff; border-radius: 4px; } .pips i.on { background: var(--teal); }
 .stat[disabled] { opacity: .8; } .bump { animation: stamp .3s; }
 
@@ -227,7 +227,7 @@ textarea { width: 100%; border: var(--line); border-radius: 10px; padding: 10px;
 /* asking someone to join, and the five-second games */
 .pick.askp { display: flex; align-items: center; text-align: left; gap: 12px; } .askp .who { width: 92px; flex: none; } .askp .say { flex: 1; min-width: 0; } .askp .say > * { display: block; } .askp .say > * + * { margin-top: 4px; } .askp .say > b { font: 900 21px/1.1 var(--pop); } .askp .ic { vertical-align: middle; margin-right: 6px; }
 .cards.asks { grid-template-columns: repeat(auto-fit, minmax(280px, 340px)); justify-content: center; }
-.play { display: flex; flex-direction: column; background: radial-gradient(#ffffff40 22%, transparent 24%) 0 0 / 16px 16px, var(--coral); -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.play { font-weight: 800; padding-top: 8px; display: flex; flex-direction: column; background: radial-gradient(#ffffff40 22%, transparent 24%) 0 0 / 16px 16px, var(--coral); -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 .p-won { background-color: var(--teal); }
 .playtop { flex: none; padding: 12px 14px 0; max-width: 760px; width: 100%; margin: 0 auto; } .playtop .shout { font-size: min(9vw, 40px); padding: 4px 0 8px; }
 .how { width: fit-content; max-width: 100%; margin: 0 auto; background: var(--paper); border: var(--line); border-radius: 12px; padding: 7px 14px; font-weight: 800; text-align: center; }
@@ -303,6 +303,7 @@ textarea { width: 100%; border: var(--line); border-radius: 10px; padding: 10px;
 @media (max-height: 520px) and (min-width: 560px) { .split .outcome { margin: 0 0 4px; min-height: 44px; font-size: 16px; line-height: 1.2; } .split .tries { gap: 6px; margin-bottom: 4px; } .split .tries .b { min-height: 48px; padding-top: 6px; padding-bottom: 6px; margin: 0; } }
 @media (max-height: 340px) and (min-width: 560px) { .v-tour .head { font-size: 20px; padding-top: 2px; padding-bottom: 2px; margin: 0 auto 2px; } .v-tour .scroll { padding-top: 6px; } }
 @media (max-width: 559px) and (max-height: 600px) { .split .gang.one > div { width: 88px; } .split .card.big { font-size: 18px; padding: 10px 12px; } .split .talker { margin-bottom: 4px; } .split .outcome { margin-bottom: 4px; } .split .tries { gap: 6px; } }
+@media (max-height: 520px) and (min-width: 560px) { .v-make1 .scroll { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 16px; align-content: start; align-items: center; } .v-make1 .head, .v-make1 .sub { grid-column: 1 / -1; justify-self: center; } .v-make1 .scroll > * { margin-left: 0; margin-right: 0; } .v-make1 .pick.look .who { max-width: 96px; } }
 
 </style>
 </head>
@@ -1643,24 +1644,24 @@ VIEWS.tour = function () {
   return page('Before you go', '<div class="card tips">' + TIPS.map(function (x) { return '<div class="gd">' + icon(x[0]) + '<p><b>' + x[1] + '</b> ' + x[2] + '</p></div>'; }).join('') + '</div>' + pips(TOUR.length + 1, TOUR.length + 1), btn('tour', 'Back', { v: TOUR.length }) + end);
 };
 VIEWS.make1 = function () {
-  return page('Make your hero', '<p class="sub">Step 1 of 3</p><div class="two">' + ['boy', 'girl'].map(function (b) {
+  return page('Make your hero', '<p class="sub">Step 1 of 3. Pick one, check the name, then tap Next.</p><div class="two">' + ['boy', 'girl'].map(function (b) {
     return '<button type="button" class="pick look' + (V.body === b ? ' on' : '') + '" data-act="pick" data-v="' + b + '" aria-pressed="' + (V.body === b) + '">' +
       person(heroLook({ body: b }), V.body === b ? 'happy' : 'calm') + '<b>' + (b === 'boy' ? 'Boy' : 'Girl') + '</b></button>';
-  }).join('') + '</div><div class="card name"><label for="heroName">Your hero\'s name</label><input id="heroName" maxlength="16" autocomplete="off" spellcheck="false" value="' + esc(V.name || (V.name = SILLY[Math.floor(Math.random() * SILLY.length)])) + '"><p>Keep this one or make one up.</p></div>', btn('title', 'Back'));
+  }).join('') + '</div><div class="card name"><label for="heroName">Your hero\'s name</label><input id="heroName" maxlength="16" autocomplete="off" spellcheck="false" value="' + esc(V.name == null ? (V.name = SILLY[Math.floor(Math.random() * SILLY.length)]) : V.name) + '"><p>Keep this one or make one up.</p></div>', btn('title', 'Back') + btn('next', 'Next', { c: 'go', off: !V.body, main: 1 }));
 };
 function boosts(o) { return Object.keys(o.stats).filter(function (k) { return o.stats[k]; }).map(function (k) { return '<span class="chip">' + icon(k) + '+' + o.stats[k] + ' ' + game.stats[k].name + '</span>'; }).join('') ; }
 VIEWS.make2 = function () {
-  return page('How old is your hero?', '<p class="sub">Step 2 of 3. Each one is good at different things.</p><div class="cards">' + Object.keys(game.ages).map(function (k) {
+  return page('How old is your hero?', '<p class="sub">Step 2 of 3. Each one is good at different things. Pick one, then tap Next.</p><div class="cards">' + Object.keys(game.ages).map(function (k) {
     var a = game.ages[k];
     return '<button type="button" class="pick' + (V.age === k ? ' on' : '') + '" data-act="pick" data-v="' + k + '" aria-pressed="' + (V.age === k) + '"><b>' + a.name + '</b><span class="chips">' + boosts(a) + '</span>' +
-      '<span><strong>Good at:</strong> ' + a.good + '</span><span><strong>Challenge:</strong> ' + a.challenge + '</span><span class="play">Gameplay: ' + a.gameplay + '</span></button>';
-  }).join('') + '</div>', btn('back1', 'Back'));
+      '<span><strong>Good at:</strong> ' + a.good + '</span><span><strong>Challenge:</strong> ' + a.challenge + '</span><span class="gp">Gameplay: ' + a.gameplay + '</span></button>';
+  }).join('') + '</div>', btn('back1', 'Back') + btn('next', 'Next', { c: 'go', off: !V.age, main: 1 }));
 };
 function easyAge() { return view === 'make3' ? V.age === 'elementary' : level() === 'elementary'; }
 function styleName(k) { var a = game.styles[k]; return easyAge() ? a.easy : a.name; }
 function blindName(k) { var a = game.styles[k]; return easyAge() ? a.easyBlind : a.blind; }
 VIEWS.make3 = function () {
-  return page('How do you lead?', '<p class="sub">Step 3 of 3. Every style is good at something, and bad at something.</p><div class="cards">' + Object.keys(game.styles).map(function (k) {
+  return page('How do you lead?', '<p class="sub">Step 3 of 3. Every style is good at something, and bad at something. Pick one, then tap Start.</p><div class="cards">' + Object.keys(game.styles).map(function (k) {
     var a = game.styles[k];
     return '<button type="button" class="pick me' + (V.style === k ? ' on' : '') + '" data-act="pick" data-v="' + k + '" aria-pressed="' + (V.style === k) + '"><b>' + icon(k) + styleName(k) + (easyAge() && a.easy !== a.name ? ' <small>' + a.name + '</small>' : '') + '</b><span>' + a.leads + '</span><span class="chips">' + boosts(a) + '</span>' +
       '<span><strong>Watch out:</strong> ' + blindName(k) + '</span>' + person(heroLook({ body: V.body, age: V.age, style: k }), V.style === k ? 'happy' : 'calm') + '</button>';
@@ -2233,6 +2234,7 @@ function mapTip() {
 }
 
 // ---------- taps ----------
+function keepName() { var nm = $('#heroName'); if (nm) V.name = nm.value.trim().slice(0, 16); }
 var ACT = {
   title: function () { show('title'); }, code: function () { show('code'); }, map: function () { show('map'); mapTip(); }, hero: function () { show('hero'); }, guide: function () { show('guide'); }, settings: function () { show('settings'); },
   'continue': resume, 'new': function () { if (st.hero && !freeSlot()) return sheet('<h2>All six spots are full</h2><p>To make room, pick a hero, open Settings and tap Start over.</p>' + btn('shut', 'Got it', { c: 'go wide', main: 1 })); show('tour', { step: 0 }); },
@@ -2253,8 +2255,8 @@ var ACT = {
     if (!ok) { st = JSON.parse(was); if (to) useSlot(from); $('#codeMsg').textContent = 'That code didn\'t work. Check that you copied all of it.'; return; }
     pref.inv = null; keep(); show('map'); mapTip();
   },
-  pick: function (v) { var nm = $('#heroName'); if (nm) V.name = nm.value.trim().slice(0, 16); var y = $('.scroll', app).scrollTop; V[{ make1: 'body', make2: 'age', make3: 'style' }[view]] = v; if (view !== 'make3') return ACT.next(); draw(); $('.scroll', app).scrollTop = y; var b = $('.pick.on', app); if (b) b.focus({ preventScroll: true }); },
-  next: function () { show(view === 'make1' ? 'make2' : 'make3', V); }, back1: function () { show('make1', V); }, back2: function () { show('make2', V); },
+  pick: function (v) { keepName(); var y = $('.scroll', app).scrollTop; V[{ make1: 'body', make2: 'age', make3: 'style' }[view]] = v; draw(); $('.scroll', app).scrollTop = y; var b = $('.pick.on', app); if (b) b.focus({ preventScroll: true }); },
+  next: function () { keepName(); show(view === 'make1' ? 'make2' : 'make3', V); }, back1: function () { show('make1', V); }, back2: function () { show('make2', V); },
   begin: function () { if (st.hero && freeSlot()) { var quiet = pref.calm; useSlot(freeSlot()); pref.calm = quiet; } pref.at = null; pref.name = V.name || ''; pref.inv = null; pref.won = {}; pref.word = null; pref.seen = {}; keep(); st = G.newHero({ body: V.body, age: V.age, style: V.style }); show('map'); mapTip(); },
   place: function (v) { // walk there, then see what's going on
     var stay = pref.at === v || calm(); pref.at = v; keep(); walk(v); clearTimeout(app._go);
