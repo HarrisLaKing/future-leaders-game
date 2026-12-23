@@ -261,8 +261,8 @@ textarea { width: 100%; border: var(--line); border-radius: 10px; padding: 10px;
 .calm .quick i { animation: drain linear forwards !important; }
 .uhoh { display: block; font: 900 19px/1.2 var(--pop); margin-bottom: 4px; }
 .card.big { font-size: 19px; font-weight: 600; text-align: center; } .v-tour .gang { margin-bottom: -4px; } .v-tour .gang .bld { width: 140px; padding: 0 6px; } .v-tour .pips { max-width: 200px; margin: 0 auto; } .tips .gd { align-items: center; } .tips .ic { width: 40px; height: 40px; } .tips .gd + .gd { margin-top: 12px; }
-.b.film { overflow: hidden; } .b.film img { width: 64px; height: 36px; object-fit: cover; border: 2px solid var(--ink); border-radius: 6px; margin: -2px 0; }
-.cinema .film { display: block; width: 100%; max-height: calc(var(--h) - 130px); background: #000; border-radius: 10px; }
+.b.film { overflow: hidden; } .b.film img { width: 64px; height: 36px; object-fit: cover; object-position: 50% 62%; border: 2px solid var(--ink); border-radius: 6px; margin: -2px 0; }
+.cinema .film { display: block; width: min(100%, calc((var(--h) - 130px) * .5625)); aspect-ratio: 9 / 16; margin: 0 auto; background: #000; border-radius: 10px; }
 
 /* doing what you decided on: short games inside the scene */
 .helping { background: var(--sky); } .helping > * { position: relative; } .helping > .bg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; } .helping > .bg svg { width: 100%; height: 100%; } .helping.p-won > .bg { opacity: 1; } .helping .playtop { z-index: 5; }
