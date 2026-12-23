@@ -1,6 +1,6 @@
 // Network first, so a new version shows up right away; the saved copy is for when there's no internet.
 // tools/bundle.py fills in the version. Other apps share this address, so only this game's old copies are removed.
-var CACHE = 'future-leaders-239e99583d';
+var CACHE = 'future-leaders-ac41b7eca0';
 var FILES = ['./', './manifest.webmanifest', './icon-192.png', './trailer.jpg'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {

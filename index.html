@@ -318,6 +318,7 @@ textarea { width: 100%; border: var(--line); border-radius: 10px; padding: 10px;
 .tryask .shout { font-size: min(11vw, 52px); line-height: 1.08; } .tryask .foot .b { min-height: 58px; font-size: 20px; }
 .report dl { margin: 8px 0; } .rp { display: flex; justify-content: space-between; gap: 14px; padding: 4px 0; } .rp dt { font-weight: 800; } .rp dd { margin: 0; text-align: right; } .rp + .rp { border-top: 1px solid #1d153630; } .run { border-top: 2px dashed var(--ink); border-bottom: 2px dashed var(--ink); margin: 6px 0; padding: 4px 0; } .run + .run { border-top: 0; } .rp[data-k="reply"] dt { flex: none; }
 @media (max-height: 520px) and (min-width: 560px) { .matetalk .scroll { padding-top: 6px; } .t-ask .gang.one > div { width: calc(var(--h) * .42); } .t-open .scroll { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 16px; align-content: center; } .t-open .scroll > * { margin-left: 0; margin-right: 0; width: 100%; } .t-open .chat { grid-row: 1 / 3; } .chat .face { flex-basis: 84px; width: 84px; } .ask-h { align-self: end; } .tryask .shout { font-size: 34px; } .tryask .gang > div { width: min(110px, calc(var(--h) * .3)); } .t-ask .foot .b, .tryask .foot .b { min-height: 50px; } }
+.fb { width: 100%; height: clamp(84px, calc(100dvh - 380px), 330px); font-size: 16px; line-height: 1.35; margin: 8px 0; }
 
 </style>
 </head>
@@ -1739,6 +1740,26 @@ VIEWS.code = function () {
     (st.hero && !freeSlot() ? '<p>This replaces the hero you\'re playing now.</p>' : '') + '</div>',
     btn('title', 'Back') + btn('useCode', 'Use code', { c: 'go' }));
 };
+// Easy and Hard are short for now (LEVELS.md). They run as pages of their own, so a real hero is never touched.
+var LEVELS = { easy: ['Easy', 'Quick and goofy. 2 choices at a time.', '2 situations so far', 'silly'], normal: ['Normal', 'The whole game. Build a hero and a team.', '28 situations', 'star'], hard: ['Hard', 'People don\'t always say what they mean. Your teammate has opinions.', '1 situation so far', 'reflect'] };
+VIEWS.level = function () {
+  return page('Pick your level', '<div class="cards">' + Object.keys(LEVELS).map(function (k) {
+    var l = LEVELS[k]; return '<button type="button" class="pick lv' + (V.k === k ? ' on' : '') + '" data-act="level" data-v="' + k + '" aria-pressed="' + (V.k === k) + '"><b>' + icon(l[3]) + l[0] + '</b><span>' + l[1] + '</span><span class="chips"><span class="chip">' + l[2] + '</span></span></button>';
+  }).join('') + '</div>', btn('title', 'Back') + btn('levelGo', 'Next', { c: 'go', off: !V.k, main: 1 }));
+};
+function goTo(q) { location.href = location.href.split(/[?#]/)[0] + q; }
+// What a kid can paste in a text to whoever sent them the game: their answers, then what happened. It goes nowhere unless they send it.
+var FBQ = 'Best part: \n\nBoring or confusing: \n\nWhat I would change: ', MARK = '\n\nFuture Leaders, ';
+function feedback() {
+  var t = pref.tr, ids = Object.keys(st.done), won = ids.filter(function (k) { return st.done[k] === 'win'; }).length;
+  return (typeof pref.fb === 'string' ? pref.fb : FBQ) + MARK + LEVELS[LV || 'normal'][0] + '\n' + (LV ? t.runs.map(function (r) { return sits[r.id].title + ': ' + { win: 'worked it out', lose: 'did not work out', left: 'stepped back' }[r.res] + ' (' + r.picks[2] + ' better, ' + r.picks[1] + ' okay, ' + r.picks[0] + ' worse)' + (r.reply ? '. Told The Cook: "' + r.reply + '"' : ''); })
+    .concat('Would play more: ' + (t.more || (t.another === 'no' ? 'no' : 'not asked'))) : ['Day ' + st.day + ', Chapter ' + st.chapter, 'Worked out: ' + won, 'Did not work out: ' + (ids.length - won)]).join('\n');
+}
+function fbCard() {
+  return '<div class="card"><h2>Tell us what you think</h2><p>Type your answers. Then copy it all and text it to the person who sent you the game.</p><textarea id="mycode" class="fb" rows="9" aria-label="Your answers, and how your game went">' + esc(feedback()) + '</textarea>' + btn('copy', 'Copy it', { c: 'go wide', main: 1 }) + '</div>';
+}
+VIEWS.say = function () { return page('Your turn', fbCard(), btn('map', 'Back to the map')); };
+document.addEventListener('input', function (e) { if (e.target.classList.contains('fb')) { pref.fb = e.target.value.split(MARK)[0]; keep(); } });
 // ---------- a quick look at the game before making a hero ----------
 var TOUR = [
   ['You\'re the leader', 'Community Day is coming, and everybody\'s arguing! Get them working together.', function () { return ['angry', 'worried', 'surprised'].map(function (f, i) { return '<div>' + person(cast[['dancer', 'cook', 'gamer'][i]].look, f) + '</div>'; }).join(''); }],
@@ -2348,7 +2369,7 @@ VIEWS.guide = function () {
     Object.keys(game.kinds).map(function (k) { return '<div class="gd">' + icon(k) + '<p><b>' + game.kinds[k].name + '.</b> ' + game.kinds[k].means + '</p></div>'; }).join('') + '</div>', btn('map', 'Back to the map', { c: 'go', main: 1 }));
 };
 VIEWS.settings = function () {
-  return page('Settings', '<div class="card"><h2>Words</h2>' + Object.keys(game.ages).map(function (k) { return btn('word', game.ages[k].gameplay, { c: 'wide', v: k, on: level() === k }); }).join('') + '</div>' +
+  return page('Settings', '<div class="card"><h2>Tell us what you think</h2>' + btn('say', 'Give feedback', { c: 'wide' }) + '</div><div class="card"><h2>Words</h2>' + Object.keys(game.ages).map(function (k) { return btn('word', game.ages[k].gameplay, { c: 'wide', v: k, on: level() === k }); }).join('') + '</div>' +
     '<div class="card"><h2>Motion</h2>' + btn('calm', calm() ? 'Less motion is on' : 'Less motion is off', { c: 'wide', on: calm() }) + '</div>' +
     '<div class="card"><h2>Start over</h2>' + (V.sure ? '<p><b>This erases your hero, your team and everything you\'ve done.</b> Copy your hero code first if you want to come back.</p>' + btn('sure', 'Keep my hero', { c: 'go wide', main: 1, v: '' }) + btn('wipe', 'Yes, erase it all', { c: 'wide' }) : btn('sure', 'Start over', { c: 'wide', v: 1 })) + '</div>',
     btn('title', 'Title screen') + btn('map', 'Back to the map', { c: 'go' }));
@@ -2360,7 +2381,7 @@ VIEWS.ending = function () {
   return '<section class="end e-win finale"><div class="scroll"><div class="conf" aria-hidden="true">' + conf + '</div><h1 class="shout">' + 'It\'s Community Day!' + '</h1><div class="gang one"><div>' + person(heroLook(), 'laughing') + '</div></div>' +
     '<p class="card">' + (V.p === 'lose' ? 'Nothing went to plan, and people came anyway. Look who showed up.' : 'You went around town one person at a time. Look who showed up.') + '</p>' + all.filter(function (p) { return cast[p.id]; }).map(function (p, i) { return '<div class="card job" style="--i:' + i + '">' + person(p.look, 'happy') + '<p><b>' + esc(p.name) + '</b> ' + JOBS[p.id] + '.</p></div>'; }).join('') +
     (regular.length ? '<div class="card"><h2>And in the crowd</h2><div class="mob">' + regular.map(function (p) { return '<div>' + person(p.look, 'happy') + '<b>' + esc(p.name) + '</b></div>'; }).join('') + '</div></div>' : '') +
-    '<div class="card"><p>What would you add to this game? Write it down and tell the person who showed it to you.</p></div></div><footer class="foot">' + btn('hero', 'My Hero') + btn('map', 'Back to the map', { c: 'go', main: 1 }) + '</footer></section>';
+    '<div class="card"><p>What would you add to this game?</p>' + btn('say', 'Tell us what you think', { c: 'wide' }) + '</div></div><footer class="foot">' + btn('hero', 'My Hero') + btn('map', 'Back to the map', { c: 'go', main: 1 }) + '</footer></section>';
 };
 
 // ---------- first-time explainers, one at a time ----------
@@ -2394,7 +2415,8 @@ function tip(list) {
   sheet('<div class="tipic">' + icon(t[2]) + '</div><h2>' + t[3] + '</h2><p>' + t[4] + '</p>' + btn('shut', 'Got it', { c: 'go wide', main: 1 }), 'tip');
 }
 function mapTip() {
-  tip([[1, 'town', 'star', 'Welcome to the city', 'Community Day is coming, and nobody can get along. Go where you see a ! to help someone. Each day you can help, practice or rest.']]);
+  tip([[1, 'town', 'star', 'Welcome to the city', 'Community Day is coming, and nobody can get along. Go where you see a ! to help someone. Each day you can help, practice or rest.'],
+    [Object.keys(st.done).length >= 3, 'say', 'star', 'What do you think so far?', 'Tell us what\'s fun and what\'s boring. Open Settings and tap Give feedback.']]);
 }
 
 // ---------- a try-out: LEVELS.md. pref.tr remembers where it is and what happened, on this device only ----------
@@ -2408,9 +2430,9 @@ var ASKS = {
 function playing() { return st.scene && !/win|lose|left/.test(st.scene.phase); }
 function tryTitle() {
   var c = Object.keys(cast), going = st.hero && pref.tr;
-  return '<section class="title tryout"><div class="rays"></div><h1 class="logo">' + GAME_TITLE.split(' ').map(function (w, i) { return '<span style="--i:' + i + '">' + esc(w) + '</span>'; }).join(' ') + '</h1><p class="tag"><b>Try-out: ' + { easy: 'Easy', hard: 'Hard' }[LV] + '</b></p>' +
+  return '<section class="title tryout"><div class="rays"></div><h1 class="logo">' + GAME_TITLE.split(' ').map(function (w, i) { return '<span style="--i:' + i + '">' + esc(w) + '</span>'; }).join(' ') + '</h1><p class="tag"><b>' + LEVELS[LV][0] + '</b></p>' +
     '<div class="gang">' + [c[1], c[0], c[5], c[3]].map(function (id, i) { return '<div style="--i:' + i + '">' + person(cast[id].look, ['happy', 'laughing', 'happy', 'smug'][i]) + '</div>'; }).join('') + '</div>' +
-    '<div class="menu">' + (going ? btn('continue', 'Keep going', { c: 'go', main: 1 }) + btn('tryOver', 'Start over', { c: 'quiet' }) : btn('make', 'Start', { c: 'go', main: 1 })) + '</div></section>';
+    '<div class="menu">' + (going ? btn('continue', 'Keep going', { c: 'go', main: 1 }) + btn('tryOver', 'Start over', { c: 'quiet' }) : btn('make', 'Start', { c: 'go', main: 1 })) + btn('levels', 'All levels', { c: 'quiet' }) + '</div></section>';
 }
 function tryBegin() {
   pref = { word: null, calm: pref.calm, seen: {}, name: V.name || '', inv: null, won: {}, at: null, tr: { step: 'play', cur: {}, runs: [] } }; keep();
@@ -2454,13 +2476,13 @@ VIEWS.mateTalk = function () { // Hard: a teammate didn't love something you did
 };
 VIEWS.thanks = function () {
   var t = pref.tr, row = function (k, a, b) { return '<div class="rp" data-k="' + k + '"><dt>' + a + '</dt><dd>' + b + '</dd></div>'; };
-  return page('Thanks!', '<p class="card big">Hand this back to the person who gave it to you.</p>' + (!V.report ? '' : '<div class="card report"><h2>For the grown-up</h2><dl>' + row('level', 'Level', { easy: 'Easy', hard: 'Hard' }[LV]) +
+  return page('Thanks!', (V.report ? '' : fbCard()) + (!V.report ? '' : '<div class="card report"><h2>How it went</h2><dl>' + row('level', 'Level', { easy: 'Easy', hard: 'Hard' }[LV]) +
     t.runs.map(function (r, i) {
       return '<div class="run" data-run="' + i + '" data-id="' + r.id + '">' + row('result', esc(sits[r.id].title), { win: 'Worked it out', lose: 'Did not work out', left: 'Stepped back' }[r.res]) + row('better', 'Better picks', r.picks[2]) + row('okay', 'Okay picks', r.picks[1]) + row('worse', 'Worse picks', r.picks[0]) +
         (LV === 'hard' || r.thought ? row('reflect', 'Used Reflect', r.thought ? 'Yes, ' + (r.thought === 1 ? 'once' : r.thought + ' times') : 'No') : '') +
         (LV === 'hard' ? row('talk', 'Talk with a teammate', { opened: 'Opened', skipped: 'Not now' }[r.talk] || 'Did not come up') + (r.reply ? row('reply', 'What they said', esc(r.reply)) : '') : '') + '</div>';
     }).join('') + (t.another ? row('another', 'Wanted another one', { yes: 'Yes', no: 'No' }[t.another]) : '') + row('more', 'Would play more', { yes: 'Yes', maybe: 'Maybe', no: 'No' }[t.more] || 'Not asked') +
-    '</dl><p>This stays on this screen. Nothing was sent.</p></div>'), V.report ? btn('playAgain', 'Play again', { c: 'go', main: 1 }) : btn('report', 'For the grown-up', { c: 'wide', main: 1 }));
+    '</dl><p>This stays on this screen. Nothing was sent.</p></div>'), V.report ? btn('levels', 'All levels') + btn('playAgain', 'Play again', { c: 'go', main: 1 }) : btn('report', 'How it went') + btn('levels', 'All levels'));
 };
 
 // ---------- taps ----------
@@ -2482,8 +2504,10 @@ var ACT = {
   talkDone: finish,
   tryOver: function () { sheet('<h2>Start over?</h2><p>This clears what you did here.</p>' + btn('playAgain', 'Yes, start over', { c: 'go wide', main: 1 }) + btn('shut', 'Never mind', { c: 'wide' })); },
   playAgain: function () { st = G.reset(); pref = { word: null, calm: pref.calm, seen: {} }; keep(); show('title'); },
-  title: function () { show('title'); }, code: function () { show('code'); }, map: function () { show('map'); mapTip(); }, hero: function () { show('hero'); }, guide: function () { show('guide'); }, settings: function () { show('settings'); },
-  'continue': function () { resume(); }, 'new': function () { if (st.hero && !freeSlot()) return sheet('<h2>All six spots are full</h2><p>To make room, pick a hero, open Settings and tap Start over.</p>' + btn('shut', 'Got it', { c: 'go wide', main: 1 })); show('tour', { step: 0 }); },
+  say: function () { show('say'); }, title: function () { show('title'); }, code: function () { show('code'); }, map: function () { show('map'); mapTip(); }, hero: function () { show('hero'); }, guide: function () { show('guide'); }, settings: function () { show('settings'); },
+  'continue': function () { resume(); }, 'new': function () { show('level'); }, levels: function () { goTo('?levels'); },
+  level: function (v) { V.k = v; keepScroll(); },
+  levelGo: function () { if (V.k !== 'normal') return goTo('?try=' + V.k + '&go'); if (st.hero && !freeSlot()) return sheet('<h2>All six spots are full</h2><p>To make room, pick a hero, open Settings and tap Start over.</p>' + btn('shut', 'Got it', { c: 'go wide', main: 1 })); show('tour', { step: 0 }); },
   make: function () { show('make1'); }, tour: function (v) { show('tour', { step: +v, from: V.from }); }, 'try': function (v) { var x = TRY[v]; $('.demo .them i', app).style.width = x.them + '%'; $('.demo .me i', app).style.width = x.me + '%'; $('.demo .trust b', app).textContent = x.trust; put($('.talker .face', app), person(cast.cook.look, x.face)); $('.says', app).textContent = x.back; $('.outcome', app).innerHTML = x.note; [].forEach.call(app.querySelectorAll('.tries .b'), function (b) { b.classList.toggle('on', b.dataset.v === v); }); }, tourAgain: function () { show('tour', { step: 1, from: 'guide' }); },
   trailer: function () {
     sheet('<video class="film" controls autoplay playsinline preload="none" poster="trailer.jpg"><source src="trailer.mp4" type="video/mp4"></video><p class="sub" id="filmNote"></p>' + btn('shut', 'Close', { c: 'go wide' }), 'cinema');
@@ -2553,7 +2577,7 @@ var ACT = {
   },
   swap: function (v) { var a = v.split('|'); setRole(a[0], a[1], a[2]); keepScroll(); },
   copy: function () {
-    var t = $('#mycode'), done = function (ok) { flash(ok ? 'Copied!' : 'Hold down on the code to copy it.'); };
+    var t = $('#mycode'), done = function (ok) { flash(ok ? 'Copied!' : t.className === 'fb' ? 'Hold down on the words to copy them.' : 'Hold down on the code to copy it.'); };
     var old = function () { t.focus(); t.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } done(ok); };
     if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(t.value).then(function () { done(true); }, old); else old();
   },
@@ -2593,8 +2617,8 @@ function size() { document.documentElement.style.setProperty('--h', window.inner
 addEventListener('resize', size); size(); addEventListener('resize', below); addEventListener('resize', layoutCity);
 if (window.visualViewport) visualViewport.addEventListener('resize', size);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () { /* plays without the offline copy */ });
-document.title = GAME_TITLE + ', ' + (LV ? 'Try-out: ' + { easy: 'Easy', hard: 'Hard' }[LV] : PART);
-if (LV && st.hero && (pref.tr || {}).step === 'thanks') show('thanks'); else show('title'); // a reload keeps the last page up for the grown-up
+document.title = GAME_TITLE + ', ' + (LV ? LEVELS[LV][0] : PART);
+if (LV && st.hero && (pref.tr || {}).step === 'thanks') show('thanks'); else if (LV && !st.hero && /[?&]go\b/.test(location.search)) show('make1'); else if (!LV && /[?&]levels\b/.test(location.search)) show('level'); else show('title'); // a reload keeps the last page up for the grown-up
 })();
 
 </script>
