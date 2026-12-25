@@ -20,6 +20,8 @@ h3, h4 { font-size: 21px; }
 p, li { max-width: 66ch; }
 header p, section > p { margin-top: 12px; }
 a { color: var(--ink); font-weight: 700; text-underline-offset: 3px; }
+a.play { display: inline-flex; align-items: center; min-height: 52px; padding: 8px 20px; background: var(--sun); border: 4px solid var(--ink); border-radius: 14px; text-decoration: none; font: 900 20px/1.1 var(--pop); }
+.url { font-weight: 700; }
 a:focus-visible { outline: 4px solid #6a3fc4; outline-offset: 2px; }
 section { margin: 40px 0; }
 ul, ol { padding-left: 1.4em; margin-top: 12px; }
@@ -68,9 +70,10 @@ a[href^="tel:"] { white-space: nowrap; }
 <header><div class="wrap">
 <h1>Future Leaders: A Page for Parents and TFL Leaders</h1>
 <p>Future Leaders, Part 1: Community Day is a free browser game for ages 8 to 18. Kids walk around a made-up town, meet people having a rough day, and pick what to say and do.</p>
-<p>There’s no account and there are no ads. The game doesn’t send anything your kid types or draws. There’s no chat with strangers either: everybody in the game is made up, even the friends in its pretend phone.</p>
+<p>There’s no account and there are no ads. The game doesn’t send anything your kid types or draws. There’s no chat with strangers either: the friends in its pretend phone are made up, unless your kid adds a friend’s hero with a friend card. Those can’t send messages. The camera button saves pictures of the game. It never uses your device’s camera.</p>
 <p>This page is for parents, and for leaders at TFL (Texarkana Future Leaders).</p>
-<p>Play it: <a href="https://harrislaking.github.io/future-leaders-game/">harrislaking.github.io/future-leaders-game</a></p>
+<p><a class="play" href="https://harrislaking.github.io/future-leaders-game/">Go to the game</a></p>
+<p class="url">harrislaking.github.io/future-leaders-game</p>
 </div></header>
 <main class="wrap">
 <section><h2>How to use this page</h2>
@@ -80,7 +83,7 @@ a[href^="tel:"] { white-space: nowrap; }
 <li><b>Listen more than you talk.</b> A short answer is fine. So is a shrug. Try another one next week.</li>
 </ol>
 <p>When a kid’s own Tension (the stress meter) gets high, they can take slow breaths. Each new morning, it asks how yesterday felt, and a friend in the game answers. The game keeps that on the device and never shows it again.</p>
-<nav aria-label="On this page"><a href="#ch1">Chapter 1</a> <a href="#ch2">Chapter 2</a> <a href="#ch3">Chapter 3</a> <a href="#hard">If it’s something hard</a> <a href="#tfl">For TFL leaders</a></nav>
+<nav aria-label="On this page"><a href="#ch1">Chapter 1</a> <a href="#ch2">Chapter 2</a> <a href="#ch3">Chapter 3</a> <a href="#together">Playing together</a> <a href="#hard">If it’s something hard</a> <a href="#tfl">For TFL leaders</a></nav>
 </section>
 <section><h2>Five skills they practice</h2>
 <p>The game gives kids practice with five skills. Every situation below names the one it uses most.</p>
@@ -133,6 +136,14 @@ a[href^="tel:"] { white-space: nowrap; }
 <article class="sit"><h4>Community Day</h4><p class="meta">Festival Grounds · Skill: Getting along and fixing things</p><p>The big day is finally here. Then a raindrop lands on somebody’s nose.</p><p class="ask"><b>Ask:</b> If we threw a party for the whole town, what job would you want?</p></article>
 </div>
 </section>
+<section id="together"><h2>Playing together</h2>
+<p>Three new things, and what each one does and doesn’t share.</p>
+<ul class="skills">
+<li><b>Vote on it.</b> In a situation, tap the raised hands in the bottom left corner. Now a tap is a vote, not a pick, so a whole group or just two kids can choose together. On a tie, the game asks each side to say why. Tap the hands again to turn it off.</li>
+<li><b>Friend cards.</b> Every hero has a trading card with a short code and a QR code. A friend can add it, and that hero can join their team. The card shows the hero’s looks and stats. It never has your kid’s name in it, and it can’t send messages. Kids should trade cards with people they know in real life. Scan the QR code with the device’s own camera app, or just type the code. You don’t need a QR app, and many of those are full of ads.</li>
+<li><b>Photo album.</b> The small camera button saves a picture of the game, never of your kid. It doesn’t use the device’s camera, and the photos stay on that device. The camera is put away while somebody in the story is upset, because helping comes first.</li>
+</ul>
+</section>
 <section class="box" id="hard"><h2>If they tell you something hard</h2>
 <ul>
 <li><b>Thank them.</b> “I’m glad you told me” is a good start.</li>
@@ -147,7 +158,7 @@ a[href^="tel:"] { white-space: nowrap; }
 <p>Before kids get there, make one hero on the Easy level. It has fewer turns. A new hero always starts with The Great Pen Fight, so play past it first if you want a different one.</p>
 <ol class="steps">
 <li><b>Play one together (about 10 minutes).</b> Put it on a screen everybody can see. Let kids read the parts out loud.</li>
-<li><b>Stop at Decide.</b> Tap the Decide button, read the choices, and let kids vote with their hands. Tap the one with the most votes. If it goes badly, keep playing.</li>
+<li><b>Stop at Decide.</b> Turn on voting with the raised hands in the bottom left corner. Tap Decide, read the choices out loud, and tap a choice once for every hand in the air. If it’s a tie, let each side say why. If it goes badly, keep playing.</li>
 <li><b>Ask the question (about 5 minutes).</b> Use the one listed with that situation. Anybody can pass.</li>
 </ol>
 
