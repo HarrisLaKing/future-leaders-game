@@ -366,7 +366,7 @@ a.b { text-decoration: none; } .menu .two { display: grid; grid-template-columns
 .mp-tape { background: repeating-linear-gradient(-45deg, var(--sun) 0 16px, var(--ink) 16px 32px); border: var(--line); padding: 6px; text-align: center; } .mp-tape b { background: var(--sun); padding: 2px 10px; border-radius: 6px; }
 @keyframes mp-hop { to { transform: translateY(-7px); } }
 @keyframes mp-buzz { 0%, 40%, 100% { transform: none; } 5%, 15%, 25%, 35% { transform: rotate(-11deg); } 10%, 20%, 30% { transform: rotate(11deg); } }
-@keyframes mp-train { from { transform: translateX(300%); } to { transform: translateX(-105%); } }
+@keyframes mp-train { from { transform: translateX(-105%); } to { transform: translateX(300%); } }
 .calm .mp-mark, .calm .mp-text { animation: none; } .calm .mp-train { animation: none; transform: translateX(150%); }
 @media (min-width: 480px) { .mp-left { max-width: none; } }
 /* sideways: the bar on the left, the buttons on the right, and the map gets the whole height */
@@ -2834,6 +2834,7 @@ A.hatFit = function (hair) { var f = FIT[hair] || [0, 1]; return 'translate(0 ' 
 A.hat = function (name, look) { // with a look, it's already moved to fit that hair
   var s = Object.prototype.hasOwnProperty.call(HATS, name) ? HATS[name]() : ''; return s && look && FIT[look.hair] ? g(A.hatFit(look.hair), s) : s;
 };
+A.hatPic = function (name) { return k.svg(240, 128, g('translate(0 26)', A.hat(name)), 'aria-hidden="true"'); }; // a hat by itself, for the closet
 var plain = A.person;
 A.person = function (look, face) {
   var hat = look && typeof look === 'object' && look.hat && HATS[look.hat] ? look.hat : null;
@@ -4449,7 +4450,7 @@ function at(c, t) { var u = 1 - t, w = [u * u * u, 3 * u * u * t, 3 * u * t * t,
 function dots(c, from, to) { var out = []; for (var i = 0; i <= 14; i++) out.push(at(c, from + (to - from) * i / 14)); return out; }
 function far(l) { var s = 0; for (var i = 1; i < l.length; i++) s += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); return s; }
 function d(c) { return 'M' + c.map(function (p, i) { return (i === 1 ? 'C' : '') + K.n1(p[0]) + ' ' + K.n1(p[1]); }).join(' '); }
-var nodes = Object.assign({}, M.nodes), spots = {}, ways = {}, roadD = '', pathD = '', bends = {};
+var nodes = Object.assign({}, M.nodes), spots = {}, ways = {}, roadD = '', pathD = '', bends = {}, lanes = [];
 function join(a, b, line) { (ways[a] = ways[a] || []).push([b, line]); (ways[b] = ways[b] || []).push([a, line.slice().reverse()]); }
 if (M.ring) {
   var R = M.ring, names = Object.keys(R.stops).sort(function (x, y) { return R.stops[x] - R.stops[y]; });
@@ -4464,7 +4465,7 @@ M.links.forEach(function (l) { var c = curve(nodes[l[0]], nodes[l[1]], l[2]); be
 var all = Object.assign({}, M.places, M.soon);
 Object.keys(all).forEach(function (id) { // the little path from each door to its road stop, and the spot on it where people stand
   var p = all[id], n = nodes[p.road], side = n[0] > p.x ? 1 : -1, c = curve([p.x + side * p.size * 0.4, p.y - 8], n, 'h');
-  pathD += d(c); spots[id] = { x: 0, y: 0, side: side }; var k = p.stand || 0.52, s = at(c, k); spots[id].x = s[0]; spots[id].y = s[1]; // stand: how far along the path people wait, 0 to 1
+  pathD += d(c); lanes.push(c); spots[id] = { x: 0, y: 0, side: side }; var k = p.stand || 0.52, s = at(c, k); spots[id].x = s[0]; spots[id].y = s[1]; // stand: how far along the path people wait, 0 to 1
   join('@' + id, p.road, dots(c, k, 1));
 });
 function route(a, b) { // the shortest way over the roads, as one line of points
@@ -4494,6 +4495,7 @@ function deco(name, x, y, w) { // x: middle, y: where it stands
 }
 var groundSvg = '';
 function ground() {
+  var G = window.P3 && window.P3.on && window.P3.ground, photo = G ? G.svg() : ''; if (photo) return photo; // 3D: src3d/city.js has a photo of the same ground
   if (groundSvg) return groundSvg;
   var s = '', P = M.pond, T = M.train, ring = M.ring;
   function road(w, col, more) { return K.line(roadD, col, w, more) + (ring ? '<circle cx="' + ring.x + '" cy="' + ring.y + '" r="' + ring.r + '" fill="none" stroke="' + col + '" stroke-width="' + w + '"' + (more ? ' ' + more : '') + '/>' : ''); }
@@ -4675,7 +4677,7 @@ UI.ACT.go = function (id) { // arrive: from here the inside (or home) screen tak
   if (id !== 'home' && !UI.game.places[id]) return;
   stop(); UI.pref.at = id; UI.pref.inside = id !== 'home'; UI.keep(); UI.world();
 };
-UI.MAP = { route: route, spots: spots, walking: function () { return !!run; } }; // for the tests
+UI.MAP = { bends: bends, lanes: lanes, route: route, spots: spots, walking: function () { return !!run; } }; // for the tests, and the roads for src3d/city.js
 })();
 
 </script>
@@ -4823,7 +4825,7 @@ function picture(part, v, now) {
   if (part === 'hairColor') return '<i class="hm-dot" style="background:' + A.kit.HAIR[v][0] + '"></i>';
   if (part === 'topColor') return '<i class="hm-dot" style="background:' + A.kit.CLOTH[v][0] + '"></i>';
   if (v === 'none') return A.kit.svg(48, 48, A.kit.c(24, 24, 17, 'none', 4) + A.kit.line('M12 36L36 12', A.kit.INK, 4), 'aria-hidden="true"');
-  if (part === 'hat') return A.kit.svg(240, 128, A.kit.g('translate(0 26)', A.hat(v)), 'aria-hidden="true"');
+  if (part === 'hat') return UI.art('hatPic', v);
   var o = { skin: now.skin, hair: now.hair, hairColor: now.hairColor, top: now.top, topColor: now.topColor, extra: 'none', age: 'middle' }; o[part] = v;
   if (part === 'extra' && (o.hair === 'afro' || o.hair === 'curly-long')) o.hair = 'curly-short';
   return crop(UI.art('person', o, 'happy'), CROP[part]);
@@ -6511,6 +6513,9 @@ UI.GUIDE.push(['tradecard', 'Friend cards', 'Your hero is a trading card! Its co
 <script>
 window.LRPG_UI.boot(); // last script: every part of the game is loaded
 
+</script>
+<script>
+window.addEventListener('load', function () { setTimeout(function () { var s = document.createElement('script'); s.src = 'world3d.js'; document.body.appendChild(s); }, 60); });
 </script>
 </body>
 </html>
